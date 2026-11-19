@@ -9,12 +9,8 @@ public class MoveCamera : MonoBehaviour
     public float rotationSmooth = 10f;
     public Vector3 temp;
 
-    void LateUpdate()
+    void Update()
     {
-        if (target == null)
-            return;
-
-        // Position behind the model
         Vector3 desiredPosition = target.position - (-target.forward) * distance + Vector3.up * height;
 
         transform.position = Vector3.Lerp(
