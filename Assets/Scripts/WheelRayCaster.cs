@@ -1,47 +1,70 @@
-using Unity.Properties;
+
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class WheelRayCaster : MonoBehaviour
 {
-    private float maxDistance, springRate, damping;
-    public bool isFront;
+    private float maxDistance;
+    private float springRate;
+    private float damping;
     private Rigidbody carBody;
+    private CarData carInfo;
+    private Quaternion initialRotation;
 
 
-    void FixedUpdate()
+    public bool isFront;
+    public Transform tire;
+
+    private void Awake()
     {
-        carBody = this.transform.parent.GetComponent<Rigidbody>();
-        CarData carInfo = this.transform.parent.GetComponent<CarData>();
+        carBody = transform.parent.GetComponent<Rigidbody>();
+        carInfo = transform.parent.GetComponent<CarData>();
+
+        initialRotation = transform.localRotation;
+    }
+
+    private void FixedUpdate()
+    {
         maxDistance = carInfo.maxDistance;
         springRate = carInfo.springRate;
         damping = carInfo.damping;
 
-
         Vector2 move = carInfo.input.action.ReadValue<Vector2>();
+
         float forwardBack = -move.y;
         float leftRight = move.x;
 
+        Vector3 suspensionDirection = -transform.up;
 
         RaycastHit hit;
-        if (Physics.Raycast(transform.position, transform.TransformDirection(-Vector3.up), out hit, maxDistance))
+
+        if (Physics.Raycast(transform.position, suspensionDirection, out hit, maxDistance))
         {
-            Debug.DrawRay(transform.position, transform.TransformDirection(-Vector3.up) * hit.distance, Color.yellow);
-            float velocity = carBody.GetPointVelocity(this.transform.position).y;
-            float force = (maxDistance - hit.distance) * springRate;
-            float damperForce = -damping * velocity;
-            carBody.AddForceAtPosition(new Vector3(0, force + damperForce, 0), transform.position);
+            Debug.DrawRay(transform.position, suspensionDirection * hit.distance, Color.yellow);
+
+            float velocity = Vector3.Dot(carBody.GetPointVelocity(transform.position), transform.up);
+            float compression = (maxDistance - hit.distance) * springRate;
+
+            float totalForce = compression + -damping * velocity;
+
+            carBody.AddForceAtPosition(transform.up * totalForce, transform.position, ForceMode.Force);
         }
         else
         {
-            Debug.DrawRay(transform.position, transform.TransformDirection(-Vector3.up) * 1 * maxDistance, Color.green);
+            Debug.DrawRay(transform.position, suspensionDirection * maxDistance, Color.green);
         }
+
         if (isFront)
         {
-            transform.rotation = Quaternion.Euler(new Vector3(0, carInfo.steeringAngle * leftRight, 0));
+            transform.localRotation = initialRotation * Quaternion.Euler(0f, carInfo.steeringAngle * leftRight, 0f);
         }
+        float velLat = Vector3.Dot(carBody.GetPointVelocity(transform.position), transform.right);
+        float velLong = Vector3.Dot(carBody.GetPointVelocity(transform.position), transform.forward);
+        float gripForce = -velLat * carInfo.tireGrip;
 
-        Vector2 direction = new Vector2(carInfo.speed * forwardBack * transform.eulerAngles.x, carInfo.speed * forwardBack * transform.rotation.eulerAngles.y);
-        carBody.AddForceAtPosition(carInfo.speed * forwardBack * transform.forward, transform.position, ForceMode.Acceleration);
-
+        carBody.AddForceAtPosition(transform.right * gripForce, transform.position);
+        carBody.AddForceAtPosition(transform.forward * (carInfo.speed * forwardBack), transform.position, ForceMode.Acceleration);
+        tire.transform.localPosition = transform.localPosition + transform.up * hit.distance;
+        tire.transform.localRotation = transform.localRotation;
     }
 }
