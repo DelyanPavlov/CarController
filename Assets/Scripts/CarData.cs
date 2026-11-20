@@ -9,7 +9,13 @@ public class CarData : MonoBehaviour
     public float speed;
     public float breakForce;
     public float steeringAngle;
-    public float tireGrip;
+    public float tireSideGrip;
 
     public InputActionReference input;
+    public DisplayData display;
+
+    private void FixedUpdate()
+    {
+        display.DisplaySpeed(GetComponent<Rigidbody>().linearVelocity);
+    }
 }
