@@ -277,7 +277,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   isFront: 1
   isDrive: 1
-  rResistance: 90
+  rResistance: 60
+  wheelSize: 0.6
+  tractionConstant: 1000
   tire: {fileID: 1100944643}
   lateralGripStrength: 300
 --- !u!1 &394626132
@@ -973,7 +975,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 6.930544, y: 0, z: 1.0002537}
-  m_LocalScale: {x: 200, y: 1, z: 200}
+  m_LocalScale: {x: 2000, y: 1, z: 2000}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1188,8 +1190,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   isFront: 0
-  isDrive: 0
-  rResistance: 90
+  isDrive: 1
+  rResistance: 60
+  wheelSize: 0.6
+  tractionConstant: 0
   tire: {fileID: 1568216013}
   lateralGripStrength: 300
 --- !u!1 &1578587748
@@ -1316,8 +1320,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   isFront: 0
-  isDrive: 0
-  rResistance: 90
+  isDrive: 1
+  rResistance: 60
+  wheelSize: 0.6
+  tractionConstant: 0
   tire: {fileID: 1883573876}
   lateralGripStrength: 300
 --- !u!1 &1741940200
@@ -1366,7 +1372,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   isFront: 1
   isDrive: 1
-  rResistance: 90
+  rResistance: 60
+  wheelSize: 0.6
+  tractionConstant: 0
   tire: {fileID: 2106566768}
   lateralGripStrength: 300
 --- !u!4 &1743381068
@@ -1450,12 +1458,20 @@ MonoBehaviour:
   maxDistance: 1
   springRate: 40000
   damping: 2000
-  engineForce: 2000
   breakForce: 2500
   steeringAngle: 25
   tireSideGrip: 1.53
+  diffRatio: 3.42
   input: {fileID: -3346611065411091675, guid: b5f8f751204b75c458cdb19f0e61b097, type: 3}
   display: {fileID: 950138219}
+  GearRatios:
+  - -2.9
+  - 2.66
+  - 1.78
+  - 1.3
+  - 1
+  - 0.5
+  currGear: 1
 --- !u!1 &1826229954
 GameObject:
   m_ObjectHideFlags: 0

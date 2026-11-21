@@ -1,4 +1,7 @@
 
+using System;
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.InputSystem.XR.TrackedPoseDriver;
@@ -14,14 +17,15 @@ public class WheelRayCaster : MonoBehaviour
     private CarData carInfo;
     private Quaternion initialRotation;
 
-    private float velLat;
-
-    private float normalForce;
+    private float velLat, normalForce, wheelRotationRAD;
 
     public bool isFront;
     public bool isDrive;
     public float rResistance;
+    public float wheelSize;
+    public float tractionConstant;
     public Transform tire;
+    private Dictionary<float, float> slipRatio;
 
     [Header("Tire Settings")]
     public float lateralGripStrength = 1000f;
@@ -32,11 +36,35 @@ public class WheelRayCaster : MonoBehaviour
         carInfo = transform.parent.GetComponent<CarData>();
         carWeight = carBody.mass;
 
+        slipRatio = new Dictionary<float, float>();
+        slipRatio[0f] = 0;
+        slipRatio[0.01f] = 1100;
+        slipRatio[0.02f] = 2200;
+        slipRatio[0.03f] = 3300;
+        slipRatio[0.04f] = 4400;
+        slipRatio[0.05f] = 5500;
+        slipRatio[0.06f] = 5800;
+        slipRatio[0.07f] = 5800;
+        slipRatio[0.08f] = 5780;
+        slipRatio[0.09f] = 5750;
+        slipRatio[0.10f] = 5700;
+        slipRatio[0.11f] = 5650;
+        slipRatio[0.12f] = 5550;
+        slipRatio[0.13f] = 5450;
+        slipRatio[0.14f] = 5350;
+        slipRatio[0.15f] = 5250;
+        slipRatio[0.16f] = 5150;
+        slipRatio[0.17f] = 5100;
+        slipRatio[0.18f] = 5050;
+        slipRatio[0.19f] = 5000;
+        slipRatio[0.20f] = 5000;
+
         initialRotation = transform.localRotation;
     }
 
     private void FixedUpdate()
     {
+        tire.localScale = new Vector3(wheelSize, 0.1f, wheelSize);
         airResistance = rResistance / 30f;
         maxDistance = carInfo.maxDistance;
         springRate = carInfo.springRate;
@@ -46,7 +74,7 @@ public class WheelRayCaster : MonoBehaviour
 
         float forwardBack = -move.y;
         float leftRight = move.x;
-        float speed = Mathf.Abs(carBody.linearVelocity.x * carBody.linearVelocity.x +
+        speed = Mathf.Sqrt(carBody.linearVelocity.x * carBody.linearVelocity.x +
                                 carBody.linearVelocity.y * carBody.linearVelocity.y +
                                 carBody.linearVelocity.z * carBody.linearVelocity.z);
 
@@ -96,17 +124,22 @@ public class WheelRayCaster : MonoBehaviour
 
     void DriveWheel(float forwardBack)
     {
-        Vector3 tractForce = carBody.transform.forward * carInfo.engineForce;
+        calcWheelAngularVel();
+        int currRPM = (int)(wheelRotationRAD * carInfo.GetGearRatio() * carInfo.diffRatio * (60 / (2 * Mathf.PI)));
+        currRPM = Mathf.Clamp(currRPM, 1000, 6000);
+
+        Vector3 tractForce = carBody.transform.forward;
         Vector3 breakForce = carBody.transform.forward * carInfo.breakForce;
-        Vector3 drag = airResistance * carBody.linearVelocity * speed;
+        Vector3 drag = -airResistance * carBody.linearVelocity * speed;
         Vector3 RR = -rResistance * carBody.linearVelocity;
         Vector3 longForce = Vector3.zero;
 
-        if (forwardBack > 0)
+        if (forwardBack < 0)
         {
-           longForce = tractForce * forwardBack + drag + RR;
+            float driveTorque = (forwardBack * carInfo.getTorque(currRPM)) * carInfo.GetGearRatio() * carInfo.diffRatio;
+            longForce = tractForce * driveTorque / wheelSize + drag + RR;
         }
-        else if (forwardBack < 0)
+        else if (forwardBack > 0)
         {
             longForce = breakForce * forwardBack + drag + RR;
 
@@ -125,6 +158,14 @@ public class WheelRayCaster : MonoBehaviour
     float GetPointVel(Transform trans, Vector3 axis)
     {
         return Vector3.Dot(carBody.GetPointVelocity(trans.position), axis);
+    }
+
+    float calcSlipAndTract()
+    {
+        float slipRatio = MathF.Round((wheelRotationRAD * wheelSize - speed) / speed, 2);
+
+        slipRatio = Mathf.Clamp(slipRatio, -0.2f, 0.2f);
+        return tractionConstant * slipRatio;
     }
 
     float CalcSideGripForce()
@@ -146,5 +187,9 @@ public class WheelRayCaster : MonoBehaviour
     {
         tire.transform.position = transform.position + transform.up * (-suspenshonDist + transform.localScale.x / 2f);
         tire.transform.up = transform.right;
+    }
+    void calcWheelAngularVel()
+    {
+        wheelRotationRAD = Mathf.Abs(speed) / wheelSize;
     }
 }
