@@ -6,7 +6,7 @@ public class CarData : MonoBehaviour
     public float maxDistance;
     public float springRate;
     public float damping;
-    public float speed;
+    public float engineForce;
     public float breakForce;
     public float steeringAngle;
     public float tireSideGrip;

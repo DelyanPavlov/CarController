@@ -1,27 +1,26 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.InputSystem.XR.TrackedPoseDriver;
 
 public class WheelRayCaster : MonoBehaviour
 {
-    private bool isSliding;
-    private float maxDistance;
-    private float springRate;
-    private float damping;
-    private float carWeight;
+    bool isSliding;
+    float maxDistance, springRate, damping, carWeight;
+    float airResistance;
+    float speed;
 
     private Rigidbody carBody;
     private CarData carInfo;
     private Quaternion initialRotation;
 
     private float velLat;
-    private float velLatOld;
-    private float velLong;
 
     private float normalForce;
 
     public bool isFront;
     public bool isDrive;
+    public float rResistance;
     public Transform tire;
 
     [Header("Tire Settings")]
@@ -30,14 +29,15 @@ public class WheelRayCaster : MonoBehaviour
     private void Awake()
     {
         carBody = transform.parent.GetComponent<Rigidbody>();
-        carWeight = carBody.mass;
         carInfo = transform.parent.GetComponent<CarData>();
+        carWeight = carBody.mass;
 
         initialRotation = transform.localRotation;
     }
 
     private void FixedUpdate()
     {
+        airResistance = rResistance / 30f;
         maxDistance = carInfo.maxDistance;
         springRate = carInfo.springRate;
         damping = carInfo.damping;
@@ -46,6 +46,9 @@ public class WheelRayCaster : MonoBehaviour
 
         float forwardBack = -move.y;
         float leftRight = move.x;
+        float speed = Mathf.Abs(carBody.linearVelocity.x * carBody.linearVelocity.x +
+                                carBody.linearVelocity.y * carBody.linearVelocity.y +
+                                carBody.linearVelocity.z * carBody.linearVelocity.z);
 
         Vector3 suspensionDirection = -transform.up;
 
@@ -56,7 +59,9 @@ public class WheelRayCaster : MonoBehaviour
         if (Physics.Raycast(transform.position, suspensionDirection, out hit, maxDistance))
         {
             Debug.DrawRay(transform.position, suspensionDirection * hit.distance, Color.yellow);
-            float velocity = Vector3.Dot(carBody.GetPointVelocity(transform.position), transform.up);
+            Updatetire(hit.distance);
+
+            float velocity = GetPointVel(transform, -suspensionDirection);
             float compression = (maxDistance - hit.distance) * springRate;
             float totalForce = compression - damping * velocity;
             normalForce = Mathf.Max(0f, totalForce);
@@ -65,46 +70,81 @@ public class WheelRayCaster : MonoBehaviour
         }
         else
         {
+            Updatetire(maxDistance);
             Debug.DrawRay(transform.position, suspensionDirection * maxDistance, Color.green);
-            velLatOld = 0f;
             velLat = 0f;
             return;
         }
 
         if (isFront)
         {
-            transform.localRotation = initialRotation * Quaternion.Euler(0f, carInfo.steeringAngle * leftRight, 0f);
+            StereWheel(leftRight);
         }
-
-        velLatOld = velLat;
-        velLat = Vector3.Dot(carBody.GetPointVelocity(transform.position), transform.right);
 
         if (isDrive)
         {
-            carBody.AddForceAtPosition(transform.forward * (carInfo.speed * forwardBack * Time.deltaTime * 100), transform.position, ForceMode.Acceleration);
+            DriveWheel(forwardBack);
         }
-        if (carBody.linearVelocity != Vector3.zero)
+
+        float gripForce = CalcSideGripForce();
+
+        //carBody.AddForceAtPosition(transform.right * gripForce * 100, transform.position, ForceMode.Force);
+
+
+        Debug.DrawRay(transform.position, transform.right * gripForce * 0.01f, isSliding ? Color.red : Color.blue);
+    }
+
+    void DriveWheel(float forwardBack)
+    {
+        Vector3 tractForce = carBody.transform.forward * carInfo.engineForce;
+        Vector3 breakForce = carBody.transform.forward * carInfo.breakForce;
+        Vector3 drag = airResistance * carBody.linearVelocity * speed;
+        Vector3 RR = -rResistance * carBody.linearVelocity;
+        Vector3 longForce = Vector3.zero;
+
+        if (forwardBack > 0)
         {
-            carBody.AddForce(transform.forward * 10 * Time.deltaTime, ForceMode.Acceleration);
+           longForce = tractForce * forwardBack + drag + RR;
         }
+        else if (forwardBack < 0)
+        {
+            longForce = breakForce * forwardBack + drag + RR;
+
+        }
+
+        Vector3 a = longForce / carWeight;
+
+        carBody.AddForceAtPosition(a, transform.position, ForceMode.Acceleration);
+    }
+
+    void StereWheel(float leftRight)
+    {
+        transform.localRotation = initialRotation * Quaternion.Euler(0f, carInfo.steeringAngle * leftRight, 0f);
+    }
+
+    float GetPointVel(Transform trans, Vector3 axis)
+    {
+        return Vector3.Dot(carBody.GetPointVelocity(trans.position), axis);
+    }
+
+    float CalcSideGripForce()
+    {
+        velLat = GetPointVel(transform, transform.right);
 
         float maxGripForce = lateralGripStrength * normalForce;
         float requestedGrip = -velLat * lateralGripStrength;
-        float gripRatio;
-        if (maxGripForce > 0f)
+        if (Mathf.Abs(requestedGrip) > requestedGrip)
         {
-            gripRatio = Mathf.Abs(requestedGrip) / maxGripForce;
+            maxGripForce = 10;
+            isSliding = true;
         }
-        else
-        {
-            gripRatio = 0f;
-        }
-        isSliding = gripRatio > 1f;
 
-        float gripForce = Mathf.Clamp(requestedGrip, -maxGripForce, maxGripForce);
+        return Mathf.Clamp(requestedGrip, -maxGripForce, maxGripForce);
+    }
 
-        carBody.AddForceAtPosition(transform.right * gripForce * 100 * Time.deltaTime, transform.position, ForceMode.Force);
-
-        Debug.DrawRay(transform.position, transform.right * gripForce * 0.001f, isSliding ? Color.red : Color.blue);
+    void Updatetire(float suspenshonDist)
+    {
+        tire.transform.position = transform.position + transform.up * (-suspenshonDist + transform.localScale.x / 2f);
+        tire.transform.up = transform.right;
     }
 }
