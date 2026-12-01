@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,10 @@ public class CarData : MonoBehaviour
     public List<float> GearRatios;
     private Dictionary<float, float> TorqueCurve;
     public int currGear = 1;
+    public int driveWheelCount = 2;
+    public Vector2 WheelBase;
+    public float distFromCGFront;
+    public float distFromCGBack;
     private void Start()
     {
         TorqueCurve = new Dictionary<float, float>();
@@ -34,6 +39,11 @@ public class CarData : MonoBehaviour
         TorqueCurve[5000] = 470;
         TorqueCurve[5500] = 440;
         TorqueCurve[6000] = 390;
+
+        WheelBase = new Vector2(MathF.Abs(transform.Find("FLRaycast").transform.localPosition.z - transform.Find("FRRaycast").transform.localPosition.z),
+                                MathF.Abs(transform.Find("FLRaycast").transform.localPosition.x - transform.Find("BLRaycast").transform.localPosition.x));
+        distFromCGFront = GetVel(GetComponent<Rigidbody>().centerOfMass - (transform.Find("FLRaycast").transform.position + transform.Find("FRRaycast").transform.position) / 2);
+        distFromCGBack = GetVel(GetComponent<Rigidbody>().centerOfMass - (transform.Find("BLRaycast").transform.position + transform.Find("BRRaycast").transform.position) / 2);
     }
 
     private void FixedUpdate()
@@ -62,5 +72,10 @@ public class CarData : MonoBehaviour
     public float GetGearRatio()
     {
         return GearRatios[currGear];
+    }
+
+    float GetVel(Vector3 vec)
+    {
+        return Mathf.Sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
     }
 }

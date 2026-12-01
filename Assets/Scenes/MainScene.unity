@@ -147,8 +147,8 @@ Transform:
   m_GameObject: {fileID: 167043069}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0}
-  m_LocalScale: {x: 2, y: 0.3, z: 3}
+  m_LocalPosition: {x: 0, y: 0.84, z: 0}
+  m_LocalScale: {x: 2, y: 0.4421602, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1743381068}
@@ -256,8 +256,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 376836348}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1, y: 0.9, z: -1.6}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -1, y: 0.66, z: -1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -278,8 +278,8 @@ MonoBehaviour:
   isFront: 1
   isDrive: 1
   rResistance: 60
-  wheelSize: 0.6
-  tractionConstant: 1000
+  wheelSize: 0.5
+  tractionConstant: 883
   tire: {fileID: 1100944643}
   lateralGripStrength: 300
 --- !u!1 &394626132
@@ -1171,7 +1171,7 @@ Transform:
   m_GameObject: {fileID: 1571775204}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1, y: 0.9, z: 1.6}
+  m_LocalPosition: {x: -1, y: 0.6600002, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1192,8 +1192,8 @@ MonoBehaviour:
   isFront: 0
   isDrive: 1
   rResistance: 60
-  wheelSize: 0.6
-  tractionConstant: 0
+  wheelSize: 0.5
+  tractionConstant: 883
   tire: {fileID: 1568216013}
   lateralGripStrength: 300
 --- !u!1 &1578587748
@@ -1300,8 +1300,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1735740722}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: 0.9, z: 1.6}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 1, y: 0.6600001, z: 1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1322,8 +1322,8 @@ MonoBehaviour:
   isFront: 0
   isDrive: 1
   rResistance: 60
-  wheelSize: 0.6
-  tractionConstant: 0
+  wheelSize: 0.5
+  tractionConstant: 883
   tire: {fileID: 1883573876}
   lateralGripStrength: 300
 --- !u!1 &1741940200
@@ -1351,8 +1351,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1741940200}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: 0.9, z: -1.6}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 1, y: 0.6600001, z: -1.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1373,8 +1373,8 @@ MonoBehaviour:
   isFront: 1
   isDrive: 1
   rResistance: 60
-  wheelSize: 0.6
-  tractionConstant: 0
+  wheelSize: 0.5
+  tractionConstant: 883
   tire: {fileID: 2106566768}
   lateralGripStrength: 300
 --- !u!4 &1743381068
@@ -1391,9 +1391,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 376836349}
-  - {fileID: 1571775205}
   - {fileID: 1735740723}
   - {fileID: 1741940201}
+  - {fileID: 1571775205}
   - {fileID: 1502845030}
   - {fileID: 167043070}
   m_Father: {fileID: 0}
@@ -1455,11 +1455,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ab530f3434d39a4daa2b51746d36bd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  maxDistance: 1
-  springRate: 40000
+  maxDistance: 0.6
+  springRate: 12000
   damping: 2000
   breakForce: 2500
-  steeringAngle: 25
+  steeringAngle: 20
   tireSideGrip: 1.53
   diffRatio: 3.42
   input: {fileID: -3346611065411091675, guid: b5f8f751204b75c458cdb19f0e61b097, type: 3}
@@ -1472,6 +1472,10 @@ MonoBehaviour:
   - 1
   - 0.5
   currGear: 1
+  driveWheelCount: 2
+  WheelBase: {x: 0, y: 0}
+  distFromCGFront: 0
+  distFromCGBack: 0
 --- !u!1 &1826229954
 GameObject:
   m_ObjectHideFlags: 0
